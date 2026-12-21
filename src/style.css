@@ -4,6 +4,8 @@
 * { box-sizing: border-box; }
 html, body, #scene { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 #scene { display: block; touch-action: manipulation; }
+.enter { position: fixed; z-index: 3; top: 50%; left: 50%; padding: 15px 28px; border: 1px solid rgba(255, 219, 240, .62); border-radius: 999px; color: #fff7fb; background: rgba(73, 20, 77, .45); box-shadow: 0 0 35px rgba(255, 102, 204, .34); font: 500 14px 'Noto Serif SC', serif; letter-spacing: .15em; transform: translate(-50%, -50%); backdrop-filter: blur(10px); }
+.enter.hidden { opacity: 0; pointer-events: none; transition: opacity .6s ease; }
 .overlay { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(2, 0, 8, .12) 74%, rgba(1, 0, 5, .66)); }
 .message { position: absolute; top: 39%; left: 62%; width: min(31vw, 430px); opacity: 0; transform: translateY(9px); transition: opacity 1.7s ease, transform 1.7s ease; text-align: center; text-shadow: 0 0 22px rgba(255, 159, 223, .7); }
 .message.visible { opacity: 1; transform: none; }

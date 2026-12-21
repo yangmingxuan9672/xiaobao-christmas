@@ -4,6 +4,7 @@ const canvas = document.querySelector('#scene')
 const ctx = canvas.getContext('2d')
 const message = document.querySelector('#message')
 const hint = document.querySelector('#hint')
+const enter = document.querySelector('#enter')
 const compact = matchMedia('(max-width: 600px)').matches
 const count = compact ? 2100 : 5200
 const particles = []
@@ -166,6 +167,15 @@ function frame(now) {
 }
 
 function replay() { startedAt = performance.now(); message.classList.remove('visible'); hint.classList.remove('visible') }
+
+async function enterLandscape() {
+  enter.classList.add('hidden')
+  try { await document.documentElement.requestFullscreen() } catch {}
+  try { await screen.orientation?.lock('landscape') } catch {}
+  replay()
+}
+
+enter.addEventListener('click', enterLandscape)
 canvas.addEventListener('pointermove', event => { pointerX = event.clientX; pointerY = event.clientY })
 canvas.addEventListener('pointerdown', replay)
 addEventListener('resize', resize)
