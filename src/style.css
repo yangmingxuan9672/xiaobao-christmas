@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap');
+
+:root { color: #fff5ef; background: #12091c; font-family: 'Noto Serif SC', serif; }
+* { box-sizing: border-box; }
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+canvas { display: block; touch-action: none; }
+.overlay { position: fixed; inset: 0; z-index: 2; pointer-events: none; padding: max(26px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom)); background: radial-gradient(ellipse at center, transparent 35%, rgba(12, 4, 20, .28) 72%, rgba(4, 1, 9, .76)); }
+.greeting { text-align: center; animation: reveal 1.8s ease-out both; }
+.eyebrow { margin: 0 0 10px; color: rgba(255, 220, 202, .7); font: 500 10px/1 'Cormorant Garamond', serif; letter-spacing: .38em; }
+h1 { margin: 0; font-size: clamp(25px, 6vw, 43px); font-weight: 500; letter-spacing: .15em; text-indent: .15em; text-shadow: 0 0 26px #ff78aa, 0 0 70px rgba(225, 129, 255, .5); }
+.wish { margin: 14px 0 0; color: rgba(255, 234, 226, .82); font-size: 12px; letter-spacing: .18em; text-indent: .18em; }
+.controls { position: absolute; bottom: max(72px, calc(env(safe-area-inset-bottom) + 54px)); left: 50%; display: flex; gap: 9px; transform: translateX(-50%); pointer-events: auto; }
+button { border: 1px solid rgba(255, 209, 192, .32); border-radius: 999px; padding: 10px 15px; color: #fff4ed; background: rgba(55, 21, 65, .35); backdrop-filter: blur(10px); font: 500 12px 'Noto Serif SC', serif; letter-spacing: .08em; white-space: nowrap; }
+button:active { transform: scale(.95); background: rgba(255, 155, 196, .27); }
+.hint { position: absolute; bottom: max(25px, env(safe-area-inset-bottom)); left: 0; width: 100%; margin: 0; color: rgba(255, 229, 237, .72); font-size: 11px; letter-spacing: .13em; text-align: center; animation: breathe 2.8s ease-in-out infinite; }
+@keyframes reveal { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes breathe { 50% { opacity: .35; } }
+@media (max-width: 420px) { .overlay { padding-inline: 15px; } .controls { bottom: max(67px, calc(env(safe-area-inset-bottom) + 49px)); } button { padding: 9px 13px; } }
