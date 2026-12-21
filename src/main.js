@@ -135,7 +135,7 @@ const particles = particleTree()
 card.add(particles)
 
 function createRibbon() {
-  const points = []
+  const points = [new THREE.Vector3(0, -2.5, 0), new THREE.Vector3(.32, -2.48, 0)]
   for (let i = 0; i <= 560; i++) {
     const t = i / 560
     const angle = t * Math.PI * 10.8
@@ -207,28 +207,30 @@ canvas.addEventListener('pointerdown', () => { if (entered) replay() })
 function render(now) {
   requestAnimationFrame(render)
   const t = ((now - startTime) / 1000) % 18
-  const ribbonDraw = smooth((t - .1) / 2.7)
-  const form = smooth((t - .4) / 3.1)
-  const heartIn = smooth((t - 5.0) / 1.05)
-  const heartOut = smooth((t - 8.5) / 1.15)
-  const heartForm = heartIn * (1 - heartOut)
-  const treeReturn = smooth((t - 8.2) / 1.6)
-  const hold = smooth((t - 10.0) / 1.1)
-  const reveal = smooth((t - 10.4) / 1.0)
+  const ribbonDraw = smooth((t - .15) / 3.35)
+  const form = smooth((t - .75) / 3.0)
+  const overhead = smooth((t - 5.2) / 1.6)
+  const returnView = smooth((t - 9.0) / 1.8)
+  const topHeartForm = overhead * (1 - returnView)
+  const hold = smooth((t - 10.6) / 1.0)
+  const reveal = smooth((t - 11.0) / 1.0)
   particles.material.uniforms.uTime.value = t
   particles.material.uniforms.uForm.value = form
-  particles.material.uniforms.uHeart.value = heartForm
   ribbon.geometry.setDrawRange(0, Math.floor(ribbon.geometry.attributes.position.count * ribbonDraw))
-  ribbon.material.opacity = ribbonDraw * .76 * (1 - heartForm)
-  heart.material.opacity = reveal * (1 - heartForm)
+  ribbon.material.opacity = ribbonDraw * .76
+  heart.material.opacity = 0
   auroraMaterial.uniforms.uTime.value = t
   aurora.material.opacity = .58 * hold
   card.position.x = -1.45
-  card.rotation.y = Math.sin(t * .42) * .23 + heartForm * .10
-  card.rotation.x = -.08 + Math.sin(t * .32) * .025
+  card.rotation.y = Math.sin(t * .42) * .23
+  card.rotation.x = -.08 - overhead * .88 + returnView * .72
   card.position.y = Math.sin(t * .7) * .035
-  message.classList.toggle('visible', entered && t > 11.0)
-  hint.classList.toggle('visible', entered && t > 14.0)
+  star.material.opacity = 1 - topHeartForm
+  topHeart.material.opacity = topHeartForm
+  topHeart.scale.setScalar(.32 * (1 + Math.sin(t * 5.2) * .10 * topHeartForm))
+  gift.scale.setScalar(1 + Math.max(0, Math.sin((t - .2) * 5)) * .12 * (1 - ribbonDraw))
+  message.classList.toggle('visible', entered && t > 11.6)
+  hint.classList.toggle('visible', entered && t > 14.4)
   composer.render()
 }
 
