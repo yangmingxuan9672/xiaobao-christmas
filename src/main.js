@@ -1,25 +1,23 @@
 import * as THREE from 'three'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import './style.css'
 
 const canvas = document.querySelector('#scene')
 const enter = document.querySelector('#enter')
 const message = document.querySelector('#message')
 const hint = document.querySelector('#hint')
+const renderError = document.querySelector('#render-error')
 const mobile = matchMedia('(pointer: coarse)').matches
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(34, 16 / 9, .1, 100)
 camera.position.set(0, 0, 12)
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' })
-renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2))
-renderer.autoClear = false
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'default', preserveDrawingBuffer: false })
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1 : 1.5))
 renderer.setClearColor(0x03010a, 1)
-const composer = new EffectComposer(renderer)
-composer.addPass(new RenderPass(scene, camera))
-const bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), .34, .30, .76)
-composer.addPass(bloom)
+renderer.debug.checkShaderErrors = true
+canvas.addEventListener('webglcontextlost', event => {
+  event.preventDefault()
+  renderError.classList.add('visible')
+})
 
 const card = new THREE.Group()
 scene.add(card)
@@ -90,7 +88,7 @@ void main() {
 `
 
 function particleTree() {
-  const count = mobile ? 5200 : 13000
+  const count = mobile ? 3200 : 9000
   const target = new Float32Array(count * 3)
   const source = new Float32Array(count * 3)
   const heart = new Float32Array(count * 3)
@@ -187,7 +185,6 @@ function resize() {
   const aspect = innerWidth / innerHeight
   if (aspect > 16 / 9) { viewport.height = innerHeight; viewport.width = innerHeight * 16 / 9; viewport.x = (innerWidth - viewport.width) / 2; viewport.y = 0 } else { viewport.width = innerWidth; viewport.height = innerWidth * 9 / 16; viewport.x = 0; viewport.y = (innerHeight - viewport.height) / 2 }
   renderer.setSize(viewport.width, viewport.height, false)
-  composer.setSize(viewport.width, viewport.height)
   camera.aspect = 16 / 9
   camera.updateProjectionMatrix()
   document.documentElement.style.setProperty('--card-left', `${viewport.x}px`)
@@ -231,7 +228,7 @@ function render(now) {
   gift.scale.setScalar(1 + Math.max(0, Math.sin((t - .2) * 5)) * .12 * (1 - ribbonDraw))
   message.classList.toggle('visible', entered && t > 11.6)
   hint.classList.toggle('visible', entered && t > 14.4)
-  composer.render()
+  renderer.render(scene, camera)
 }
 
 addEventListener('resize', resize)

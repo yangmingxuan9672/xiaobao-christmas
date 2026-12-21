@@ -4,6 +4,8 @@
 * { box-sizing: border-box; }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; }
 #scene { position: fixed; top: var(--card-top); left: var(--card-left); display: block; width: var(--card-width); height: var(--card-height); touch-action: manipulation; }
+.render-error { display: none; position: fixed; z-index: 6; top: 50%; left: 50%; width: 80%; margin: 0; color: #ffe8f7; font-size: 14px; line-height: 1.8; text-align: center; transform: translate(-50%, -50%); }
+.render-error.visible { display: block; }
 .enter { position: fixed; z-index: 4; top: 50%; left: 50%; padding: 15px 28px; border: 1px solid rgba(255, 219, 240, .62); border-radius: 999px; color: #fff7fb; background: rgba(73, 20, 77, .48); box-shadow: 0 0 35px rgba(255, 102, 204, .34); font: 500 14px 'Noto Serif SC', serif; letter-spacing: .15em; transform: translate(-50%, -50%); backdrop-filter: blur(10px); }
 .enter.hidden { opacity: 0; pointer-events: none; transition: opacity .6s ease; }
 .overlay { position: fixed; inset: 0; pointer-events: none; }
