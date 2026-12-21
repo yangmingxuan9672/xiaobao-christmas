@@ -27,6 +27,10 @@ let viewport = { x: 0, y: 0, width: 1, height: 1 }
 let startTime = performance.now()
 let entered = false
 
+function random(min, max) {
+  return min + Math.random() * (max - min)
+}
+
 function setOverlayLayout() {
   const landscape = viewport.width > viewport.height
   if (landscape) {
