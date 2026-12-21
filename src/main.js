@@ -18,7 +18,7 @@ renderer.autoClear = false
 renderer.setClearColor(0x03010a, 1)
 const composer = new EffectComposer(renderer)
 composer.addPass(new RenderPass(scene, camera))
-const bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), .72, .42, .52)
+const bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), .34, .30, .76)
 composer.addPass(bloom)
 
 const card = new THREE.Group()
@@ -27,14 +27,32 @@ let viewport = { x: 0, y: 0, width: 1, height: 1 }
 let startTime = performance.now()
 let entered = false
 
+function setOverlayLayout() {
+  const landscape = viewport.width > viewport.height
+  if (landscape) {
+    message.style.left = `${viewport.x + viewport.width * .665}px`
+    message.style.top = `${viewport.y + viewport.height * .375}px`
+    message.style.width = `${viewport.width * .285}px`
+  } else {
+    message.style.left = `${viewport.x + viewport.width * .5}px`
+    message.style.top = `${viewport.y + viewport.height * .12}px`
+    message.style.width = `${viewport.width * .82}px`
+  }
+  hint.style.left = `${viewport.x}px`
+  hint.style.bottom = `${innerHeight - viewport.y - viewport.height + viewport.height * .055}px`
+  hint.style.width = `${viewport.width}px`
+}
+
 const vertexShader = `
 attribute vec3 aTarget;
 attribute vec3 aSource;
 attribute float aSeed;
+attribute float aType;
 uniform float uTime;
 uniform float uForm;
 uniform float uRise;
 varying float vGlow;
+varying float vType;
 void main() {
   float wobble = sin(uTime * 1.6 + aSeed * 37.0) * 0.025;
   vec3 source = aSource;
@@ -43,49 +61,59 @@ void main() {
   position.y += wobble * uForm;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = (1.15 + 1.5 * fract(aSeed * 91.7)) * (1.0 + uForm * .18);
+  gl_PointSize = (0.85 + 1.25 * fract(aSeed * 91.7)) * (1.0 + uForm * .12) + aType * .3;
   vGlow = .48 + .52 * sin(uTime * 2.7 + aSeed * 30.0);
+  vType = aType;
 }
 `
 const fragmentShader = `
 uniform vec3 uPink;
 uniform vec3 uViolet;
 varying float vGlow;
+varying float vType;
 void main() {
   vec2 uv = gl_PointCoord - .5;
   float d = length(uv);
-  float a = smoothstep(.5, .10, d) * (.30 + .28 * vGlow);
+  float a = smoothstep(.5, .12, d) * (.22 + .20 * vGlow);
   if (a < .02) discard;
-  vec3 color = mix(uViolet, uPink, gl_PointCoord.y + vGlow * .2);
-  gl_FragColor = vec4(color * .92, a);
+  vec3 treeColor = mix(uViolet, uPink, gl_PointCoord.y + vGlow * .2);
+  vec3 color = mix(treeColor, vec3(1.0, .74, .92), vType * .22);
+  gl_FragColor = vec4(color * .72, a);
 }
 `
 
 function particleTree() {
-  const count = mobile ? 4200 : 11000
+  const count = mobile ? 5200 : 13000
   const target = new Float32Array(count * 3)
   const source = new Float32Array(count * 3)
   const seeds = new Float32Array(count)
+  const types = new Float32Array(count)
   for (let i = 0; i < count; i++) {
-    const level = Math.pow(Math.random(), .72)
-    const radius = (1.95 * (1 - level) + .055) * Math.sqrt(Math.random())
-    const angle = Math.random() * Math.PI * 2
+    const outer = i < count * .7
+    const u = Math.random()
+    const level = outer ? Math.pow(u, 1.6) : Math.pow(u, 1.9)
+    const branchWave = Math.max(0, Math.sin((level * 5.8 + .15) * Math.PI * 2))
+    const shellRadius = Math.pow(1 - level, 1.1) * (outer ? 2.18 : 2.9) * (1 + .58 * branchWave)
+    const angle = outer ? u * Math.PI * 18 + random(-.22, .22) : Math.random() * Math.PI * 2
+    const radius = outer ? shellRadius * random(.86, 1.06) : shellRadius * Math.sqrt(Math.random())
     target[i * 3] = Math.cos(angle) * radius
-    target[i * 3 + 1] = -2.65 + level * 5.25
+    target[i * 3 + 1] = -2.65 + level * 5.25 + random(-.035, .035)
     target[i * 3 + 2] = Math.sin(angle) * radius * .33
-    const spiral = level * Math.PI * 13 + Math.random() * 1.7
-    const cloudRadius = .18 + level * 2.25
+    const spiral = level * Math.PI * 10.8 + random(-.16, .16)
+    const cloudRadius = 2.08 * (1 - level) + .04 + random(-.08, .08)
     source[i * 3] = Math.cos(spiral) * cloudRadius
     source[i * 3 + 1] = -2.35 + level * 4.8 + Math.sin(spiral * 1.8) * .25
     source[i * 3 + 2] = Math.sin(spiral) * cloudRadius * .24
     seeds[i] = Math.random()
+    types[i] = outer ? 1 : 0
   }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.BufferAttribute(target, 3))
   geometry.setAttribute('aTarget', new THREE.BufferAttribute(target, 3))
   geometry.setAttribute('aSource', new THREE.BufferAttribute(source, 3))
   geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1))
-  const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.NormalBlending, uniforms: { uTime: { value: 0 }, uForm: { value: 0 }, uRise: { value: 0 }, uPink: { value: new THREE.Color('#df70be') }, uViolet: { value: new THREE.Color('#8960d0') } }, vertexShader, fragmentShader })
+  geometry.setAttribute('aType', new THREE.BufferAttribute(types, 1))
+  const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.NormalBlending, uniforms: { uTime: { value: 0 }, uForm: { value: 0 }, uPink: { value: new THREE.Color('#cf65b7') }, uViolet: { value: new THREE.Color('#7250b6') } }, vertexShader, fragmentShader })
   return new THREE.Points(geometry, material)
 }
 const particles = particleTree()
@@ -151,6 +179,7 @@ function resize() {
   document.documentElement.style.setProperty('--card-top', `${viewport.y}px`)
   document.documentElement.style.setProperty('--card-width', `${viewport.width}px`)
   document.documentElement.style.setProperty('--card-height', `${viewport.height}px`)
+  setOverlayLayout()
 }
 
 function clamp01(value) { return Math.max(0, Math.min(1, value)) }
@@ -163,19 +192,21 @@ canvas.addEventListener('pointerdown', () => { if (entered) replay() })
 function render(now) {
   requestAnimationFrame(render)
   const t = ((now - startTime) / 1000) % 17
-  const form = smooth((t - .35) / 4.1)
+  const ribbonDraw = smooth((t - .2) / 3.3)
+  const form = smooth((t - 2.0) / 3.6)
   const hold = smooth((t - 5.2) / 1.2)
-  const reveal = smooth((t - 7.2) / 1.5)
+  const reveal = smooth((t - 6.7) / 1.3)
   particles.material.uniforms.uTime.value = t
   particles.material.uniforms.uForm.value = form
-  ribbon.material.opacity = form * .94
+  ribbon.geometry.setDrawRange(0, Math.floor(ribbon.geometry.attributes.position.count * ribbonDraw))
+  ribbon.material.opacity = ribbonDraw * .76
   heart.material.opacity = reveal
   auroraMaterial.uniforms.uTime.value = t
   aurora.material.opacity = .58 * hold
   card.rotation.y = Math.sin(t * .28) * .07
   card.position.y = Math.sin(t * .7) * .035
-  message.classList.toggle('visible', t > 8.2)
-  hint.classList.toggle('visible', t > 11.8)
+  message.classList.toggle('visible', t > 8.0)
+  hint.classList.toggle('visible', t > 11.2)
   composer.render()
 }
 
