@@ -7,18 +7,14 @@
     <title>惠宝的圣诞星夜</title>
   </head>
   <body>
-    <div id="app"></div>
+    <canvas id="scene"></canvas>
     <main class="overlay">
-      <header class="greeting">
-        <p class="eyebrow">A LITTLE WINTER MAGIC</p>
-        <h1>惠宝，圣诞快乐</h1>
-        <p class="wish">愿每一束星光，都落在你的笑意里</p>
-      </header>
-      <div class="controls" aria-label="互动控制">
-        <button id="theme" type="button">切换星夜</button>
-        <button id="scatter" type="button">星尘绽放</button>
-      </div>
-      <p class="hint" id="hint">轻点屏幕放烟花 · 拖动环绕星树</p>
+      <section class="message" id="message">
+        <p class="script">Merry Christmas</p>
+        <p class="to">TO HUIBAO</p>
+        <p class="wish">愿星河璀璨，岁岁常欢愉<br>愿所有温柔与美好，如期而至</p>
+      </section>
+      <p class="hint" id="hint">轻点屏幕，再看一次星尘成树</p>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
