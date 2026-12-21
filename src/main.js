@@ -18,7 +18,7 @@ renderer.autoClear = false
 renderer.setClearColor(0x03010a, 1)
 const composer = new EffectComposer(renderer)
 composer.addPass(new RenderPass(scene, camera))
-const bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), 1.75, .72, .08)
+const bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), .72, .42, .52)
 composer.addPass(bloom)
 
 const card = new THREE.Group()
@@ -43,7 +43,7 @@ void main() {
   position.y += wobble * uForm;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = (2.0 + 3.4 * fract(aSeed * 91.7)) * (1.0 + uForm * .45);
+  gl_PointSize = (1.15 + 1.5 * fract(aSeed * 91.7)) * (1.0 + uForm * .18);
   vGlow = .48 + .52 * sin(uTime * 2.7 + aSeed * 30.0);
 }
 `
@@ -54,15 +54,15 @@ varying float vGlow;
 void main() {
   vec2 uv = gl_PointCoord - .5;
   float d = length(uv);
-  float a = smoothstep(.5, .06, d) * (.54 + .46 * vGlow);
+  float a = smoothstep(.5, .10, d) * (.30 + .28 * vGlow);
   if (a < .02) discard;
   vec3 color = mix(uViolet, uPink, gl_PointCoord.y + vGlow * .2);
-  gl_FragColor = vec4(color * a * 1.6, a);
+  gl_FragColor = vec4(color * .92, a);
 }
 `
 
 function particleTree() {
-  const count = mobile ? 9000 : 17000
+  const count = mobile ? 4200 : 11000
   const target = new Float32Array(count * 3)
   const source = new Float32Array(count * 3)
   const seeds = new Float32Array(count)
@@ -85,7 +85,7 @@ function particleTree() {
   geometry.setAttribute('aTarget', new THREE.BufferAttribute(target, 3))
   geometry.setAttribute('aSource', new THREE.BufferAttribute(source, 3))
   geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1))
-  const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: { value: 0 }, uForm: { value: 0 }, uRise: { value: 0 }, uPink: { value: new THREE.Color('#ff83d2') }, uViolet: { value: new THREE.Color('#a982ff') } }, vertexShader, fragmentShader })
+  const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.NormalBlending, uniforms: { uTime: { value: 0 }, uForm: { value: 0 }, uRise: { value: 0 }, uPink: { value: new THREE.Color('#df70be') }, uViolet: { value: new THREE.Color('#8960d0') } }, vertexShader, fragmentShader })
   return new THREE.Points(geometry, material)
 }
 const particles = particleTree()
@@ -100,7 +100,7 @@ function createRibbon() {
     points.push(new THREE.Vector3(Math.cos(angle) * radius, -2.6 + t * 5.22, Math.sin(angle) * radius * .34))
   }
   const geometry = new THREE.BufferGeometry().setFromPoints(points)
-  const material = new THREE.LineBasicMaterial({ color: '#ffe6ac', transparent: true, opacity: 0, blending: THREE.AdditiveBlending })
+  const material = new THREE.LineBasicMaterial({ color: '#ffd98c', transparent: true, opacity: 0, blending: THREE.AdditiveBlending })
   return new THREE.Line(geometry, material)
 }
 const ribbon = createRibbon()
@@ -120,14 +120,14 @@ const heart = heartCurve()
 card.add(heart)
 
 const auroraMaterial = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  transparent: true, depthWrite: false, blending: THREE.NormalBlending,
   uniforms: { uTime: { value: 0 } },
   vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader: `
     varying vec2 vUv; uniform float uTime;
     float n(vec2 p){return fract(sin(dot(p,vec2(41.23,127.1)))*43758.5453);}
     float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(n(i),n(i+vec2(1.,0.)),f.x),mix(n(i+vec2(0.,1.)),n(i+vec2(1.)),f.x),f.y);}
-    void main(){float wave=sin(vUv.x*8.+uTime*.38)*.08+sin(vUv.x*17.-uTime*.25)*.035;float grain=noise(vUv*8.+uTime*.03);float band=smoothstep(.58+wave,.12+wave,vUv.y)*smoothstep(.0,.46,vUv.y);vec3 col=mix(vec3(.22,.05,.45),vec3(.08,.9,.66),vUv.x*.5+grain*.35);gl_FragColor=vec4(col*band*.42,band*.34);}
+    void main(){float wave=sin(vUv.x*8.+uTime*.38)*.08+sin(vUv.x*17.-uTime*.25)*.035;float grain=noise(vUv*8.+uTime*.03);float band=smoothstep(.58+wave,.12+wave,vUv.y)*smoothstep(.0,.46,vUv.y);vec3 col=mix(vec3(.22,.05,.45),vec3(.08,.7,.58),vUv.x*.5+grain*.35);gl_FragColor=vec4(col*band*.20,band*.18);}
   `,
 })
 const aurora = new THREE.Mesh(new THREE.PlaneGeometry(16, 9), auroraMaterial)
@@ -171,7 +171,7 @@ function render(now) {
   ribbon.material.opacity = form * .94
   heart.material.opacity = reveal
   auroraMaterial.uniforms.uTime.value = t
-  aurora.material.opacity = .8 * hold
+  aurora.material.opacity = .58 * hold
   card.rotation.y = Math.sin(t * .28) * .07
   card.position.y = Math.sin(t * .7) * .035
   message.classList.toggle('visible', t > 8.2)
