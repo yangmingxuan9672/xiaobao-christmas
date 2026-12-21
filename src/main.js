@@ -50,10 +50,12 @@ function setOverlayLayout() {
 const vertexShader = `
 attribute vec3 aTarget;
 attribute vec3 aSource;
+attribute vec3 aHeart;
 attribute float aSeed;
 attribute float aType;
 uniform float uTime;
 uniform float uForm;
+uniform float uHeart;
 uniform float uRise;
 varying float vGlow;
 varying float vType;
@@ -61,7 +63,8 @@ void main() {
   float wobble = sin(uTime * 1.6 + aSeed * 37.0) * 0.025;
   vec3 source = aSource;
   source.xy += vec2(cos(uTime + aSeed * 29.0), sin(uTime * 1.3 + aSeed * 17.0)) * 0.12;
-  vec3 position = mix(source, aTarget, uForm);
+  vec3 tree = mix(source, aTarget, uForm);
+  vec3 position = mix(tree, aHeart, uHeart);
   position.y += wobble * uForm;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
@@ -90,6 +93,7 @@ function particleTree() {
   const count = mobile ? 5200 : 13000
   const target = new Float32Array(count * 3)
   const source = new Float32Array(count * 3)
+  const heart = new Float32Array(count * 3)
   const seeds = new Float32Array(count)
   const types = new Float32Array(count)
   for (let i = 0; i < count; i++) {
@@ -108,6 +112,12 @@ function particleTree() {
     source[i * 3] = Math.cos(spiral) * cloudRadius
     source[i * 3 + 1] = -2.35 + level * 4.8 + Math.sin(spiral * 1.8) * .25
     source[i * 3 + 2] = Math.sin(spiral) * cloudRadius * .24
+    const heartLoop = 1 + Math.floor(Math.random() * 5)
+    const heartT = Math.random() * Math.PI * 2
+    const heartScale = .030 + heartLoop * .021 + random(-.004, .004)
+    heart[i * 3] = 16 * Math.pow(Math.sin(heartT), 3) * heartScale
+    heart[i * 3 + 1] = .15 + (13 * Math.cos(heartT) - 5 * Math.cos(heartT * 2) - 2 * Math.cos(heartT * 3) - Math.cos(heartT * 4)) * heartScale
+    heart[i * 3 + 2] = random(-.11, .11)
     seeds[i] = Math.random()
     types[i] = outer ? 1 : 0
   }
@@ -115,9 +125,10 @@ function particleTree() {
   geometry.setAttribute('position', new THREE.BufferAttribute(target, 3))
   geometry.setAttribute('aTarget', new THREE.BufferAttribute(target, 3))
   geometry.setAttribute('aSource', new THREE.BufferAttribute(source, 3))
+  geometry.setAttribute('aHeart', new THREE.BufferAttribute(heart, 3))
   geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1))
   geometry.setAttribute('aType', new THREE.BufferAttribute(types, 1))
-  const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.NormalBlending, uniforms: { uTime: { value: 0 }, uForm: { value: 0 }, uPink: { value: new THREE.Color('#cf65b7') }, uViolet: { value: new THREE.Color('#7250b6') } }, vertexShader, fragmentShader })
+  const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.NormalBlending, uniforms: { uTime: { value: 0 }, uForm: { value: 0 }, uHeart: { value: 0 }, uPink: { value: new THREE.Color('#cf65b7') }, uViolet: { value: new THREE.Color('#7250b6') } }, vertexShader, fragmentShader })
   return new THREE.Points(geometry, material)
 }
 const particles = particleTree()
@@ -195,23 +206,29 @@ canvas.addEventListener('pointerdown', () => { if (entered) replay() })
 
 function render(now) {
   requestAnimationFrame(render)
-  const t = ((now - startTime) / 1000) % 17
-  const ribbonDraw = smooth((t - .2) / 3.3)
-  const form = smooth((t - 2.0) / 3.6)
-  const hold = smooth((t - 5.2) / 1.2)
-  const reveal = smooth((t - 6.7) / 1.3)
+  const t = ((now - startTime) / 1000) % 18
+  const ribbonDraw = smooth((t - .1) / 2.7)
+  const form = smooth((t - .4) / 3.1)
+  const heartIn = smooth((t - 5.0) / 1.05)
+  const heartOut = smooth((t - 8.5) / 1.15)
+  const heartForm = heartIn * (1 - heartOut)
+  const treeReturn = smooth((t - 8.2) / 1.6)
+  const hold = smooth((t - 10.0) / 1.1)
+  const reveal = smooth((t - 10.4) / 1.0)
   particles.material.uniforms.uTime.value = t
   particles.material.uniforms.uForm.value = form
+  particles.material.uniforms.uHeart.value = heartForm
   ribbon.geometry.setDrawRange(0, Math.floor(ribbon.geometry.attributes.position.count * ribbonDraw))
-  ribbon.material.opacity = ribbonDraw * .76
-  heart.material.opacity = reveal
+  ribbon.material.opacity = ribbonDraw * .76 * (1 - heartForm)
+  heart.material.opacity = reveal * (1 - heartForm)
   auroraMaterial.uniforms.uTime.value = t
   aurora.material.opacity = .58 * hold
   card.position.x = -1.45
-  card.rotation.y = Math.sin(t * .28) * .07
+  card.rotation.y = Math.sin(t * .42) * .23 + heartForm * .10
+  card.rotation.x = -.08 + Math.sin(t * .32) * .025
   card.position.y = Math.sin(t * .7) * .035
-  message.classList.toggle('visible', entered && t > 8.0)
-  hint.classList.toggle('visible', entered && t > 11.2)
+  message.classList.toggle('visible', entered && t > 11.0)
+  hint.classList.toggle('visible', entered && t > 14.0)
   composer.render()
 }
 
