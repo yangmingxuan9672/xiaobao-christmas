@@ -34,9 +34,9 @@ function random(min, max) {
 function setOverlayLayout() {
   const landscape = viewport.width > viewport.height
   if (landscape) {
-    message.style.left = `${viewport.x + viewport.width * .665}px`
-    message.style.top = `${viewport.y + viewport.height * .375}px`
-    message.style.width = `${viewport.width * .285}px`
+    message.style.left = `${viewport.x + viewport.width * .745}px`
+    message.style.top = `${viewport.y + viewport.height * .345}px`
+    message.style.width = `${viewport.width * .23}px`
   } else {
     message.style.left = `${viewport.x + viewport.width * .5}px`
     message.style.top = `${viewport.y + viewport.height * .12}px`
@@ -207,10 +207,11 @@ function render(now) {
   heart.material.opacity = reveal
   auroraMaterial.uniforms.uTime.value = t
   aurora.material.opacity = .58 * hold
+  card.position.x = -1.45
   card.rotation.y = Math.sin(t * .28) * .07
   card.position.y = Math.sin(t * .7) * .035
-  message.classList.toggle('visible', t > 8.0)
-  hint.classList.toggle('visible', t > 11.2)
+  message.classList.toggle('visible', entered && t > 8.0)
+  hint.classList.toggle('visible', entered && t > 11.2)
   composer.render()
 }
 
